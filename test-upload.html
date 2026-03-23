@@ -1,0 +1,52 @@
+<!-- test-upload.html -->
+<!DOCTYPE html>
+<html>
+
+<body>
+    <h2>测试头像上传</h2>
+    <input type="file" id="fileInput" accept="image/*">
+    <button onclick="uploadFile()">上传</button>
+    <div id="result"></div>
+
+    <script>
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput')
+            const file = fileInput.files[0]
+
+            if (!file) {
+                alert('请选择文件')
+                return
+            }
+
+            const formData = new FormData()
+            formData.append('avatar', file)
+
+            try {
+                const token = localStorage.getItem('token') || ''
+
+                const response = await fetch('http://localhost:8080/api/users/avatar', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                })
+
+                const result = await response.json()
+                document.getElementById('result').innerHTML =
+                    `<pre>${JSON.stringify(result, null, 2)}</pre>`
+
+                if (result.avatarUrl) {
+                    document.getElementById('result').innerHTML +=
+                        `<br><img src="${result.avatarUrl}" style="max-width: 200px">`
+                }
+
+            } catch (error) {
+                document.getElementById('result').innerHTML =
+                    `上传失败: ${error.message}`
+            }
+        }
+    </script>
+</body>
+
+</html>
